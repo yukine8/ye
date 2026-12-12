@@ -1,4 +1,4 @@
-import type { Colors } from "./preferences";
+import type { Colors } from "./themes";
 
 /** 設定の色キーとCSSカスタムプロパティ名の対応 */
 const CSS_VARIABLES: readonly (readonly [keyof Colors, string])[] = [

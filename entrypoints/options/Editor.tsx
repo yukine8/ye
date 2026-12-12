@@ -14,6 +14,7 @@ import { saveChange } from "@/utils/bookmarks";
 import { loadHiddenIds, saveHiddenIds } from "@/utils/cache";
 import { isOneOf, isSame } from "@/utils/common";
 import { faviconUrl } from "@/utils/favicon";
+import { t } from "@/utils/i18n";
 import { type BookmarksData, COLUMN_NAMES, type ColumnName, type Group } from "@/utils/model";
 import { Dialog, type DialogSpec } from "./Dialog";
 import { type Dragging, type DropTarget, resolveDropTarget } from "./dragDrop";
@@ -65,7 +66,7 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 		} catch (e) {
 			console.error("edit failed: ", e);
 			const message = e instanceof Error ? e.message : String(e);
-			setError(`失敗しました: ${message}`);
+			setError(t("failed", { error: message }));
 		} finally {
 			setBusy(false);
 		}
@@ -111,7 +112,7 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 
 	const isHidden = (id: string): boolean => hiddenIds().has(id);
 	const hideIcon = (id: string): IconName => (isHidden(id) ? "eye-off" : "eye");
-	const hideLabel = (id: string): string => (isHidden(id) ? "newtabに表示する" : "newtabで非表示にする");
+	const hideLabel = (id: string): string => (isHidden(id) ? t("showInNewtab") : t("hideInNewtab"));
 
 	/** この端末での表示/非表示を切り替える、ブックマークには書かない */
 	const toggleHidden = (id: string): void => {
@@ -134,10 +135,13 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 
 	const openAddGroup = (): void =>
 		openDialog({
-			title: "フォルダーを追加",
-			submitLabel: "追加",
+			title: t("addFolder"),
+			submitLabel: t("add"),
 			name: "",
-			choice: { label: "列", options: COLUMN_NAMES.map((column) => ({ value: column, label: `${column}列目` })) },
+			choice: {
+				label: t("column"),
+				options: COLUMN_NAMES.map((column) => ({ value: column, label: t("columnNumber", { column }) })),
+			},
 			onSubmit: ({ name, choice }) => {
 				if (isOneOf(COLUMN_NAMES, choice)) edit(addGroup(choice, name));
 			},
@@ -145,14 +149,17 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 
 	const openAddBookmark = (): void =>
 		openDialog({
-			title: "ブックマークを追加",
-			submitLabel: "追加",
+			title: t("addBookmark"),
+			submitLabel: t("add"),
 			name: "",
 			url: "",
 			choice: {
-				label: "フォルダー",
+				label: t("folder"),
 				options: COLUMN_NAMES.flatMap((column) =>
-					props.bookmarks[column].map((group) => ({ value: group.id, label: `${column}列目 / ${group.name}` })),
+					props.bookmarks[column].map((group) => ({
+						value: group.id,
+						label: t("columnFolder", { column, name: group.name }),
+					})),
 				),
 			},
 			onSubmit: ({ name, url, choice }) => edit(addBookmark(choice, name, url)),
@@ -210,11 +217,11 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 			>
 				<IconButton
 					icon="edit"
-					label="フォルダー名を編集"
+					label={t("editFolderName")}
 					onClick={() =>
 						openDialog({
-							title: "フォルダーを編集",
-							submitLabel: "保存",
+							title: t("editFolder"),
+							submitLabel: t("save"),
 							name: p.group.name,
 							onSubmit: ({ name }) => edit(editGroup(p.group.id, name)),
 						})
@@ -226,7 +233,7 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 					onClick={() => toggleHidden(p.group.id)}
 				/>
 				{dragHandle({ kind: "group", id: p.group.id }, <span class="editor-label group-label">{p.group.name}</span>)}
-				<IconButton icon="trash" label="フォルダーを削除" onClick={() => edit(removeGroup(p.group.id))} />
+				<IconButton icon="trash" label={t("deleteFolder")} onClick={() => edit(removeGroup(p.group.id))} />
 			</div>
 
 			<For each={p.group.bookmarks}>
@@ -245,11 +252,11 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 					>
 						<IconButton
 							icon="edit"
-							label="ブックマークを編集"
+							label={t("editBookmark")}
 							onClick={() =>
 								openDialog({
-									title: "ブックマークを編集",
-									submitLabel: "保存",
+									title: t("editBookmark"),
+									submitLabel: t("save"),
 									name: bookmark.name,
 									url: bookmark.url,
 									onSubmit: ({ name, url }) => edit(editBookmark(bookmark.id, name, url)),
@@ -270,7 +277,7 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 								</span>
 							</>,
 						)}
-						<IconButton icon="trash" label="ブックマークを削除" onClick={() => edit(removeBookmark(bookmark.id))} />
+						<IconButton icon="trash" label={t("deleteBookmark")} onClick={() => edit(removeBookmark(bookmark.id))} />
 					</div>
 				)}
 			</For>
@@ -279,17 +286,17 @@ export function Editor(props: { bookmarks: BookmarksData; reload: () => Promise<
 
 	return (
 		<section class="editor">
-			<h2 class="group-label">ブックマークの編集</h2>
+			<h2 class="group-label">{t("editorTitle")}</h2>
 
 			<div class="editor-toolbar">
 				<button type="button" disabled={busy()} onClick={openAddGroup}>
-					フォルダーを追加
+					{t("addFolder")}
 				</button>
 				<button type="button" disabled={busy()} onClick={openAddBookmark}>
-					ブックマークを追加
+					{t("addBookmark")}
 				</button>
 				<button type="button" disabled={busy() || history().length === 0} onClick={undo}>
-					戻る
+					{t("undo")}
 				</button>
 			</div>
 

@@ -2,6 +2,7 @@ import { createSignal, Show } from "solid-js";
 import { createBackup, parseBackup, type RestoredData, restoreBackup } from "@/utils/backup";
 import { fetchYe, saveChange, saveOptions } from "@/utils/bookmarks";
 import { loadHiddenIds, saveHiddenIds } from "@/utils/cache";
+import { t } from "@/utils/i18n";
 import type { YeData } from "@/utils/model";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -20,10 +21,10 @@ export function BackupPanel(props: { ye: YeData }) {
 		const text = JSON.stringify(createBackup(props.ye, loadHiddenIds()), null, 2);
 		try {
 			await navigator.clipboard.writeText(text);
-			setMessage("コピーしました");
+			setMessage(t("copied"));
 		} catch (e) {
 			console.error("failed to copy: ", e);
-			setMessage(`コピーに失敗しました: ${errorMessage(e)}`);
+			setMessage(t("copyFailed", { error: errorMessage(e) }));
 		}
 	};
 
@@ -38,7 +39,7 @@ export function BackupPanel(props: { ye: YeData }) {
 			location.reload();
 		} catch (e) {
 			console.error("failed to import: ", e);
-			setMessage(`読み込みに失敗しました: ${errorMessage(e)}`);
+			setMessage(t("importFailed", { error: errorMessage(e) }));
 			setBusy(false);
 		}
 	};
@@ -50,28 +51,28 @@ export function BackupPanel(props: { ye: YeData }) {
 		try {
 			setPending(restoreBackup(parseBackup(text)));
 		} catch (e) {
-			setMessage(`読み込めません: ${errorMessage(e)}`);
+			setMessage(t("cannotImport", { error: errorMessage(e) }));
 		}
 	};
 
 	return (
 		<div class="settings">
 			<fieldset class="group">
-				<legend class="group-label">バックアップ</legend>
+				<legend class="group-label">{t("backup")}</legend>
 
 				<div class="item">
-					<span class="item-name">書き出し</span>
+					<span class="item-name">{t("export")}</span>
 					<button type="button" onClick={copy}>
-						クリップボードにjsonをコピー
+						{t("copyJson")}
 					</button>
 				</div>
 
 				<div class="item">
-					<label for="import-json">読み込み</label>
+					<label for="import-json">{t("import")}</label>
 					<input
 						type="text"
 						id="import-json"
-						placeholder="ここにjsonを貼り付け"
+						placeholder={t("pasteJson")}
 						onPaste={(e) => {
 							e.preventDefault(); // 貼り付けた文字は、入力欄に残さない
 							importText(e.clipboardData?.getData("text") ?? "");
@@ -87,8 +88,8 @@ export function BackupPanel(props: { ye: YeData }) {
 			<Show when={pending()}>
 				{(data) => (
 					<ConfirmDialog
-						message="今のブックマークと設定を、読み込む内容で置き換えます。元に戻せません。"
-						submitLabel="置き換える"
+						message={t("replaceMessage")}
+						submitLabel={t("replace")}
 						onClose={() => setPending(undefined)}
 						onSubmit={() => {
 							const restored = data();

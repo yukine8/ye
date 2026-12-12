@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, onMount, Show } from "solid-js"
 import { render } from "solid-js/web";
 import { ensureBookmarkIds, fetchYe, saveOptions } from "@/utils/bookmarks";
 import { loadYeCache, saveYeCache } from "@/utils/cache";
+import { resolveLanguage, useLanguage } from "@/utils/i18n";
 import { EMPTY_BOOKMARKS, type YeData } from "@/utils/model";
 import { type Options, optionsFromUrl, optionsToUrl } from "@/utils/preferences";
 import { applyTheme } from "@/utils/style";
@@ -17,6 +18,10 @@ function App() {
 
 	const options = createMemo(() => optionsFromUrl(ye().options));
 	createEffect(() => applyTheme(options().colors));
+	createEffect(() => {
+		useLanguage(options().language);
+		document.documentElement.lang = resolveLanguage(options().language);
+	});
 
 	/** ブックマークを取得し直す、設定は(保存中のものがあるかもしれないので)そのまま */
 	const reloadBookmarks = async (): Promise<void> => {

@@ -14,6 +14,7 @@ const ye = (): YeData => ({
 		3: [group("g3", "Dev", [])],
 	}),
 	options: optionsToUrl({
+		language: "en",
 		theme: "custom",
 		colors: { base: "#111111", accent: "#222222", hover: "#333333", iconBase: "#444444" },
 		linkTarget: "_blank",
@@ -48,6 +49,7 @@ describe("createBackup", () => {
 
 	test("設定は、名前 -> 文字列の一覧になる", () => {
 		expect(createBackup(ye(), new Set()).options).toEqual({
+			language: "en",
 			theme: "custom",
 			linkTarget: "_blank",
 			showOpenAll: "false",

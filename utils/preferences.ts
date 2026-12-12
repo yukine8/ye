@@ -5,39 +5,33 @@
  */
 
 import { isOneOf } from "./common";
+import { LANGUAGES, type LanguageSetting } from "./i18n";
+import { type Colors, PRESET_COLORS, type PresetTheme } from "./themes";
 
-export const THEMES = ["light", "dark", "custom"] as const;
+const PRESET_THEMES = Object.keys(PRESET_COLORS) as PresetTheme[];
+export const THEMES = [...PRESET_THEMES, "custom"] as const;
 export const LINK_TARGETS = ["_self", "_blank"] as const;
 
 /** customは、色を自分で指定する */
 type Theme = (typeof THEMES)[number];
 type LinkTarget = (typeof LINK_TARGETS)[number];
 
-export interface Colors {
-	base: string;
-	accent: string;
-	hover: string;
-	iconBase: string;
-}
-
 export interface Options {
+	language: LanguageSetting;
 	theme: Theme;
 	colors: Colors;
 	linkTarget: LinkTarget;
 	showOpenAll: boolean;
 }
 
-const PRESET_COLORS = {
-	light: { base: "#ffffff", accent: "#2b2a33", hover: "#f0f0f4", iconBase: "#ffffff" },
-	dark: { base: "#2b2a33", accent: "#d9d9e4", hover: "#42414d", iconBase: "#666680" },
-} as const satisfies Record<Exclude<Theme, "custom">, Colors>;
-
 /** テーマの色、customなら色が決まっていないのでnull */
 export function getThemeColors(theme: Theme): Colors | null {
-	return theme === "custom" ? null : PRESET_COLORS[theme];
+	if (theme === "custom") return null;
+	return PRESET_COLORS[theme];
 }
 
 const DEFAULT_OPTIONS: Options = {
+	language: "auto",
 	theme: "dark",
 	colors: PRESET_COLORS.dark,
 	linkTarget: "_self",
@@ -69,6 +63,7 @@ export function optionsFromUrl(url: string): Options {
 	const showOpenAll = params.get("showOpenAll");
 
 	return {
+		language: pick(LANGUAGES, params.get("language"), DEFAULT_OPTIONS.language),
 		theme,
 		colors: {
 			base: params.get("colors.base") ?? themeColors.base,
@@ -84,6 +79,7 @@ export function optionsFromUrl(url: string): Options {
 /** Optionsを、設定のブックマークのURLにする(optionsFromUrlの逆) */
 export function optionsToUrl(options: Options): string {
 	const url = new URL("https://ye.invalid/options");
+	url.searchParams.set("language", options.language);
 	url.searchParams.set("theme", options.theme);
 	url.searchParams.set("linkTarget", options.linkTarget);
 	url.searchParams.set("showOpenAll", String(options.showOpenAll));

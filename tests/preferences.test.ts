@@ -6,8 +6,19 @@ const DARK = getThemeColors("dark");
 describe("optionsFromUrl", () => {
 	test("空や不正なURLなら、全て既定値", () => {
 		for (const url of ["", "not a url", "https://ye.invalid/options"]) {
-			expect(optionsFromUrl(url)).toEqual({ theme: "dark", colors: DARK, linkTarget: "_self", showOpenAll: true });
+			expect(optionsFromUrl(url)).toEqual({
+				language: "auto",
+				theme: "dark",
+				colors: DARK,
+				linkTarget: "_self",
+				showOpenAll: true,
+			});
 		}
+	});
+
+	test("languageは、決まった値だけ受け付ける", () => {
+		expect(optionsFromUrl("https://ye.invalid/options?language=ja").language).toBe("ja");
+		expect(optionsFromUrl("https://ye.invalid/options?language=ro").language).toBe("auto");
 	});
 
 	test("themeに合わせて、色が決まる", () => {
@@ -42,6 +53,7 @@ describe("optionsFromUrl", () => {
 describe("optionsToUrl", () => {
 	test("optionsFromUrl の逆になっている", () => {
 		const options = {
+			language: "en",
 			theme: "custom",
 			colors: { base: "#010203", accent: "#a0b0c0", hover: "rgb(1, 2, 3)", iconBase: "red" },
 			linkTarget: "_blank",

@@ -7,7 +7,7 @@ export default defineConfig({
 		const manifest: UserManifest = {
 			name: "__MSG_extensionName__",
 			description: "__MSG_extensionDescription__",
-			version: "1.1",
+			version: "1.3",
 			permissions: ["bookmarks"],
 			icons: {
 				"48": "/icons/icon-48.png",
@@ -18,6 +18,8 @@ export default defineConfig({
 
 		// Firefoxのストア(AMO)で必要な設定。Chromeには入れない
 		if (browser === "firefox") {
+			// 起動時のホームページをnewtabにする(newtabの上書きだけでは、新しいタブにしか効かない)
+			manifest.chrome_settings_overrides = { homepage: "newtab.html" };
 			manifest.browser_specific_settings = {
 				gecko: {
 					id: "ye@example.com",

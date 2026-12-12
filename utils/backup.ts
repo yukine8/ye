@@ -7,6 +7,7 @@
  */
 
 import { createIdMaker } from "./bookmarkId";
+import { t } from "./i18n";
 import { type Bookmark, type BookmarksData, COLUMN_NAMES, type ColumnName, type Group, type YeData } from "./model";
 import { optionsFromUrl, optionsToUrl } from "./preferences";
 
@@ -75,10 +76,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function parseBookmark(value: unknown): BackupBookmark {
 	if (!isRecord(value) || typeof value.name !== "string" || typeof value.url !== "string") {
-		throw new Error("ブックマークの形式が正しくありません");
+		throw new Error(t("invalidBookmark"));
 	}
 	// 書き込みの途中で失敗しないように、先にURLを確かめる
-	if (!URL.canParse(value.url)) throw new Error(`URLが正しくありません: ${value.url}`);
+	if (!URL.canParse(value.url)) throw new Error(t("invalidUrl", { url: value.url }));
 
 	const bookmark: BackupBookmark = { name: value.name, url: value.url };
 	if (value.hidden === true) bookmark.hidden = true;
@@ -87,7 +88,7 @@ function parseBookmark(value: unknown): BackupBookmark {
 
 function parseGroup(value: unknown): BackupGroup {
 	if (!isRecord(value) || typeof value.name !== "string" || !Array.isArray(value.bookmarks)) {
-		throw new Error("フォルダーの形式が正しくありません");
+		throw new Error(t("invalidFolder"));
 	}
 
 	const group: BackupGroup = { name: value.name, bookmarks: value.bookmarks.map(parseBookmark) };
@@ -98,7 +99,7 @@ function parseGroup(value: unknown): BackupGroup {
 /** 列のグループ一覧、列がなければ空 */
 function parseGroups(value: unknown): BackupGroup[] {
 	if (value === undefined) return [];
-	if (!Array.isArray(value)) throw new Error("列の形式が正しくありません");
+	if (!Array.isArray(value)) throw new Error(t("invalidColumn"));
 	return value.map(parseGroup);
 }
 
@@ -121,11 +122,11 @@ export function parseBackup(text: string): Backup {
 	try {
 		json = JSON.parse(text);
 	} catch {
-		throw new Error("JSONとして読み込めません");
+		throw new Error(t("invalidJson"));
 	}
 
-	if (!isRecord(json)) throw new Error("バックアップの形式ではありません");
-	if (json.version !== BACKUP_VERSION) throw new Error(`対応していない形式です(version: ${String(json.version)})`);
+	if (!isRecord(json)) throw new Error(t("notBackup"));
+	if (json.version !== BACKUP_VERSION) throw new Error(t("unsupportedVersion", { version: String(json.version) }));
 
 	const columns = isRecord(json.bookmarks) ? json.bookmarks : {};
 	return {

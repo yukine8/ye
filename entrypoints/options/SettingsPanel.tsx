@@ -1,13 +1,15 @@
 import { For } from "solid-js";
 import { isOneOf } from "@/utils/common";
-import { type Colors, getThemeColors, LINK_TARGETS, type Options, THEMES } from "@/utils/preferences";
+import { LANGUAGES, languageLabel, t } from "@/utils/i18n";
+import { getThemeColors, LINK_TARGETS, type Options, THEMES } from "@/utils/preferences";
+import type { Colors } from "@/utils/themes";
 
 const COLOR_FIELDS: readonly (keyof Colors)[] = ["base", "accent", "hover", "iconBase"];
 
-const LINK_TARGET_LABELS = {
-	_self: "同じページで開く",
-	_blank: "新しいページで開く",
-} as const satisfies Record<(typeof LINK_TARGETS)[number], string>;
+function linkTargetLabel(target: (typeof LINK_TARGETS)[number]): string {
+	if (target === "_self") return t("linkSelf");
+	return t("linkBlank");
+}
 
 /** 設定項目、変更するとonChangeに新しい設定を渡す */
 export function SettingsPanel(props: { options: Options; onChange: (options: Options) => void }) {
@@ -16,10 +18,24 @@ export function SettingsPanel(props: { options: Options; onChange: (options: Opt
 	return (
 		<div class="settings">
 			<fieldset class="group">
-				<legend class="group-label">見た目</legend>
+				<legend class="group-label">{t("appearance")}</legend>
 
 				<div class="item">
-					<label for="theme">テーマ:</label>
+					<label for="language">{t("language")}:</label>
+					<select
+						id="language"
+						value={props.options.language}
+						onChange={(e) => {
+							const language = e.currentTarget.value;
+							if (isOneOf(LANGUAGES, language)) update({ language });
+						}}
+					>
+						<For each={LANGUAGES}>{(language) => <option value={language}>{languageLabel(language)}</option>}</For>
+					</select>
+				</div>
+
+				<div class="item">
+					<label for="theme">{t("theme")}:</label>
 					<select
 						id="theme"
 						value={props.options.theme}
@@ -62,10 +78,10 @@ export function SettingsPanel(props: { options: Options; onChange: (options: Opt
 			</fieldset>
 
 			<fieldset class="group">
-				<legend class="group-label">動作</legend>
+				<legend class="group-label">{t("behavior")}</legend>
 
 				<div class="item">
-					<label for="link-target">リンクの開き方:</label>
+					<label for="link-target">{t("linkTarget")}:</label>
 					<select
 						id="link-target"
 						value={props.options.linkTarget}
@@ -74,12 +90,12 @@ export function SettingsPanel(props: { options: Options; onChange: (options: Opt
 							if (isOneOf(LINK_TARGETS, linkTarget)) update({ linkTarget });
 						}}
 					>
-						<For each={LINK_TARGETS}>{(target) => <option value={target}>{LINK_TARGET_LABELS[target]}</option>}</For>
+						<For each={LINK_TARGETS}>{(target) => <option value={target}>{linkTargetLabel(target)}</option>}</For>
 					</select>
 				</div>
 
 				<div class="item">
-					<label for="show-open-all">グループタイトルを押して全て開く:</label>
+					<label for="show-open-all">{t("showOpenAll")}:</label>
 					<input
 						type="checkbox"
 						id="show-open-all"

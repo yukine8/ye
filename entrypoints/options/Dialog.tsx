@@ -1,4 +1,5 @@
 import { createSignal, For, onMount, Show } from "solid-js";
+import { t } from "@/utils/i18n";
 
 /** ダイアログの内容 */
 export interface DialogSpec {
@@ -39,7 +40,7 @@ export function Dialog(props: { spec: DialogSpec; onClose: () => void }) {
 				<h2 class="dialog-title">{spec.title}</h2>
 
 				<div class="item">
-					<label for="dialog-name">名前:</label>
+					<label for="dialog-name">{t("name")}:</label>
 					<input type="text" id="dialog-name" required value={name()} onInput={(e) => setName(e.currentTarget.value)} />
 				</div>
 
@@ -54,7 +55,7 @@ export function Dialog(props: { spec: DialogSpec; onClose: () => void }) {
 					{(choiceSpec) => (
 						<div class="item">
 							<label for="dialog-choice">{choiceSpec().label}:</label>
-							<Show when={!noChoice} fallback={<span class="note">先にフォルダーを追加してください</span>}>
+							<Show when={!noChoice} fallback={<span class="note">{t("noFolder")}</span>}>
 								<select id="dialog-choice" value={choice()} onChange={(e) => setChoice(e.currentTarget.value)}>
 									<For each={choiceSpec().options}>
 										{(option) => <option value={option.value}>{option.label}</option>}
@@ -67,7 +68,7 @@ export function Dialog(props: { spec: DialogSpec; onClose: () => void }) {
 
 				<div class="dialog-buttons">
 					<button type="button" onClick={props.onClose}>
-						キャンセル
+						{t("cancel")}
 					</button>
 					<button type="submit">{spec.submitLabel}</button>
 				</div>

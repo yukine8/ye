@@ -1,4 +1,5 @@
 import { onMount } from "solid-js";
+import { t } from "@/utils/i18n";
 
 /** 確認のダイアログ、submitLabelのボタンを押すとonSubmitを呼ぶ */
 export function ConfirmDialog(props: {
@@ -16,7 +17,7 @@ export function ConfirmDialog(props: {
 			<p>{props.message}</p>
 			<div class="dialog-buttons">
 				<button type="button" onClick={props.onClose}>
-					キャンセル
+					{t("cancel")}
 				</button>
 				<button type="button" onClick={props.onSubmit}>
 					{props.submitLabel}
