@@ -7,7 +7,7 @@ export default defineConfig({
 		const manifest: UserManifest = {
 			name: "__MSG_extensionName__",
 			description: "__MSG_extensionDescription__",
-			version: "1.3",
+			version: "1.4",
 			permissions: ["bookmarks"],
 			icons: {
 				"48": "/icons/icon-48.png",
